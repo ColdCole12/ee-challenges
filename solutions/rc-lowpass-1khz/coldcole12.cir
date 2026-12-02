@@ -1,0 +1,5 @@
+* End-to-end test of the submission workflow.
+.subckt DUT in out gnd
+R1 in out 2.2k
+C1 out gnd 100n
+.ends DUT
