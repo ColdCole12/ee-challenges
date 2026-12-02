@@ -1,0 +1,64 @@
+{
+  "slug": "rc-lowpass-1khz",
+  "login": "coldcole12",
+  "netlistSha256": "9cced8c984306d7b5466e17ee43b2de2f1d8b400a12e86fe0331b6c6926767ba",
+  "status": "passed",
+  "summary": "Passed · Fewest parts 2, Closest to 1 kHz 26.902 Hz",
+  "problem": {
+    "slug": "rc-lowpass-1khz",
+    "version": 1,
+    "hash": "3bb9f93de0c100cc5a83193a2299c94e50a1e9fba5d140f1cf182e2c95cb77d6"
+  },
+  "grader": {
+    "version": "24bddce",
+    "ngspice": "47"
+  },
+  "measurements": {
+    "gain_dc": -0.286608,
+    "f3db": 973.098,
+    "atten_10k": -19.9554,
+    "f3db_err": 26.902
+  },
+  "constraints": [
+    {
+      "id": "cutoff",
+      "value": 973.098,
+      "pass": true
+    },
+    {
+      "id": "passband",
+      "value": -0.286608,
+      "pass": true
+    },
+    {
+      "id": "rolloff",
+      "value": -19.9554,
+      "pass": true
+    }
+  ],
+  "tolerance": null,
+  "score": [
+    {
+      "metric": "part_count",
+      "label": "Fewest parts",
+      "unit": "",
+      "direction": "min",
+      "value": 2
+    },
+    {
+      "metric": "f3db_err",
+      "label": "Closest to 1 kHz",
+      "unit": "Hz",
+      "direction": "min",
+      "value": 26.902
+    }
+  ],
+  "partCount": 2,
+  "agent": "claude-code",
+  "model": "claude-opus-5-5",
+  "submission": {
+    "pr": 1,
+    "commit": "05a0a57f64e8941fe7dc516ac91078fd470a7374",
+    "date": "2026-12-02T11:07:25.000Z"
+  }
+}
