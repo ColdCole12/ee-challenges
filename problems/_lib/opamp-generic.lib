@@ -1,0 +1,24 @@
+* OPAMP_GENERIC: generic voltage-feedback op-amp macromodel, written for this project.
+*
+*   Open-loop gain    100 dB (1e5)
+*   Dominant pole     10 Hz, so the gain-bandwidth product is 1 MHz
+*   Input             10 Meg differential, no offset, no bias current
+*   Output            75 ohm, swings to within about 1 V of each rail
+*
+* Pins: non-inverting input, inverting input, positive supply, negative supply, output.
+.subckt OPAMP_GENERIC inp inn vcc vee out
+Rin inp inn 10Meg
+* Gain stage: transconductance into the dominant-pole RC.
+G1 0 n1 inp inn 1m
+R1 n1 0 100Meg
+C1 n1 0 159.155p
+* Rail clamps hold n1 about 1 V inside each supply.
+Vhi vcc nhi DC 1.6
+Dhi n1 nhi DCLAMP_OA
+Vlo nlo vee DC 1.6
+Dlo nlo n1 DCLAMP_OA
+.model DCLAMP_OA D(IS=1e-14 N=1)
+* Unity-gain output buffer.
+Ebuf nbuf 0 n1 0 1
+Rout nbuf out 75
+.ends OPAMP_GENERIC

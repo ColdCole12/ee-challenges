@@ -1,0 +1,12 @@
+* Test bench template.
+* Write the circuit around the DUT and the .meas lines only. The grader adds
+* the submitted DUT, the library models, the analyses from spec.yaml, its own
+* control block and .end. Don't use .include, .lib, .control, analysis
+* directives (.ac, .tran, ...) or .end here.
+
+VIN src 0 DC 0 AC 1
+RS src in 50
+X1 in out 0 DUT
+RLOAD out 0 100k
+
+.meas ac f3db WHEN vdb(out)=-3 FALL=1

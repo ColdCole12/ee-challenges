@@ -1,0 +1,152 @@
+/* ---------------------------------------------------------------------------
+ * App stylesheet: BoardUI's foundations plus this project's overrides.
+ *
+ * BoardUI's own files (globals.css, theme.css, typography.css) stay as the CLI
+ * wrote them so `boardui add` can update them. Everything project-specific
+ * lives here and wins because it comes later.
+ * --------------------------------------------------------------------------- */
+@import "./globals.css";
+
+/* Scan the shared core package too (site constants and future UI strings). */
+@source "../../../../packages/core/src";
+
+/* ----- Accent: electric cyan -------------------------------------------------
+ * BoardUI routes every interactive hue through accent-*. Status colors stay
+ * separate: green = passed, red = failed, amber = running/queued, so the
+ * accent never reads as a grading result.
+ * ---------------------------------------------------------------------------*/
+@theme {
+  --color-accent-50: var(--color-cyan-50);
+  --color-accent-100: var(--color-cyan-100);
+  --color-accent-200: var(--color-cyan-200);
+  --color-accent-300: var(--color-cyan-300);
+  --color-accent-400: var(--color-cyan-400);
+  --color-accent-500: var(--color-cyan-500);
+  --color-accent-600: var(--color-cyan-600);
+  --color-accent-700: var(--color-cyan-700);
+  --color-accent-800: var(--color-cyan-800);
+  --color-accent-900: var(--color-cyan-900);
+  --color-accent-950: var(--color-cyan-950);
+
+  /* Project tokens, as utilities: text-signal, bg-surface-glass, ... */
+  --color-signal: var(--signal);
+  --color-signal-muted: var(--signal-muted);
+  --color-surface-glass: var(--surface-glass);
+  --color-surface-glass-border: var(--surface-glass-border);
+  --color-grid-line: var(--grid-line);
+  --color-status-pass: var(--status-pass);
+  --color-status-fail: var(--status-fail);
+  --color-status-run: var(--status-run);
+}
+
+/* ----- Light ----------------------------------------------------------------- */
+:root {
+  /* WCAG AA on white: BoardUI's neutral-400 tertiary text is 2.5:1. */
+  --color-text-secondary: var(--color-neutral-600);
+  --color-text-tertiary: var(--color-neutral-500);
+
+  /* Primary buttons carry white text, so the gradient stays at cyan-700/800 (5.4:1+). */
+  --gradient-button-primary-default: linear-gradient(180deg, var(--color-cyan-700) 0%, var(--color-cyan-800) 100%);
+  --gradient-button-primary-hover: linear-gradient(180deg, var(--color-cyan-600) 0%, var(--color-cyan-700) 100%);
+  --gradient-button-primary-active: linear-gradient(180deg, var(--color-cyan-800) 0%, var(--color-cyan-900) 100%);
+  --color-border-focus-ring: var(--color-cyan-600);
+
+  --signal: var(--color-cyan-700);
+  --signal-muted: color-mix(in oklab, var(--color-cyan-700) 12%, transparent);
+  --surface-glass: color-mix(in oklab, var(--color-white) 72%, transparent);
+  --surface-glass-border: color-mix(in oklab, var(--color-neutral-950) 8%, transparent);
+  --grid-line: color-mix(in oklab, var(--color-neutral-950) 6%, transparent);
+  --status-pass: var(--color-green-700);
+  --status-fail: var(--color-red-600);
+  --status-run: var(--color-amber-700);
+}
+
+/* ----- Dark (default) ----------------------------------------------------------- */
+.dark {
+  --color-background-full: #0d0d0f;
+
+  /* AA on #0d0d0f: neutral-500 secondary text is 4.1:1, neutral-600 tertiary 2.6:1. */
+  --color-text-secondary: #a8a8ad;
+  --color-text-tertiary: #8b8b91;
+
+  /* Bright cyan with dark text: the "electric" look. */
+  --gradient-button-primary-default: linear-gradient(180deg, var(--color-cyan-300) 0%, var(--color-cyan-400) 100%);
+  --gradient-button-primary-hover: linear-gradient(180deg, var(--color-cyan-200) 0%, var(--color-cyan-300) 100%);
+  --gradient-button-primary-active: linear-gradient(180deg, var(--color-cyan-400) 0%, var(--color-cyan-500) 100%);
+  --color-border-focus-ring: var(--color-cyan-400);
+
+  --signal: var(--color-cyan-400);
+  --signal-muted: color-mix(in oklab, var(--color-cyan-400) 14%, transparent);
+  --surface-glass: color-mix(in oklab, var(--color-neutral-900) 62%, transparent);
+  --surface-glass-border: color-mix(in oklab, var(--color-white) 8%, transparent);
+  --grid-line: color-mix(in oklab, var(--color-white) 4.5%, transparent);
+  --status-pass: var(--color-green-400);
+  --status-fail: var(--color-red-400);
+  --status-run: var(--color-amber-400);
+}
+
+/* BoardUI's primary button always uses white text; on bright cyan that's 1.6:1. */
+.dark .bg-button-primary:not(:disabled):not([aria-disabled="true"]) {
+  color: #04161a;
+}
+
+/* Selected BoardUI tags fill accent-500 with white text: 2.4:1 on cyan. Use the
+ * same pairs as the primary button instead (AA in both themes). */
+[data-selected].bg-accent-500.text-white {
+  background-color: var(--color-cyan-700);
+}
+.dark [data-selected].bg-accent-500.text-white {
+  background-color: var(--color-cyan-300);
+  color: #04161a;
+}
+
+/* Long display equations in problem statements scroll instead of overflowing. */
+.problem-statement .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.25rem;
+}
+.problem-statement .katex {
+  color: var(--color-text-primary);
+}
+
+/* Focus-ring offsets default to white; in dark mode use the page color.
+ * (--tw-ring-offset-color doesn't inherit, so it's set on the focused element.) */
+.dark :focus-visible {
+  --tw-ring-offset-color: #0d0d0f;
+}
+
+/* ----- Project utilities ------------------------------------------------------- */
+
+/* Translucent card surface used for dashboard panels. */
+@utility glass {
+  background-color: var(--surface-glass);
+  border: 1px solid var(--surface-glass-border);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+
+/* Faint engineering-paper grid for hero areas. Mask it per use. */
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Numbers that line up in tables and readouts. */
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Skip link: hidden until focused. */
+.skip-link {
+  position: absolute;
+  inset-inline-start: 1rem;
+  top: -4rem;
+  z-index: 100;
+  transition: top 150ms ease;
+}
+.skip-link:focus {
+  top: 1rem;
+}

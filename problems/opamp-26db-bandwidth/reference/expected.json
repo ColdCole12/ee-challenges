@@ -1,0 +1,41 @@
+{
+  "status": "passed",
+  "problem": {
+    "slug": "opamp-26db-bandwidth",
+    "version": 1,
+    "hash": "ddfad338ef155cf64eca2690585fc13363a9bb266862f19288d037d587f81bed"
+  },
+  "static": {
+    "part_count": 3,
+    "count_r": 2,
+    "count_c": 0,
+    "count_l": 0,
+    "count_d": 0,
+    "count_q": 0,
+    "count_j": 0,
+    "count_m": 0,
+    "count_s": 0,
+    "count_x": 1,
+    "count_v": 0,
+    "count_i": 0,
+    "count_e": 0,
+    "count_g": 0
+  },
+  "measurements": {
+    "gain_1k": 26.2505,
+    "peak_db": 26.2525,
+    "f_bw": 49447.2,
+    "peaking": 0.002
+  },
+  "tolerance": null,
+  "score": [
+    {
+      "metric": "f_bw",
+      "value": 49447.2
+    },
+    {
+      "metric": "part_count",
+      "value": 3
+    }
+  ]
+}

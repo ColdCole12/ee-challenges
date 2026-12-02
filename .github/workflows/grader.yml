@@ -1,0 +1,82 @@
+name: Grader
+
+# Builds the grader image (ngspice compiled from a pinned tarball) and
+# simulates every reference solution against its reference/expected.json.
+# On main it then publishes the image as ghcr.io/<owner>/<repo>/grader:main,
+# which the Submission and Results workflows (and agents, locally) pull.
+# Separate from CI because the image build takes a few minutes; it runs only
+# when something that can change a grade changes.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "problems/**"
+      - "apps/worker/**"
+      - "packages/core/**"
+      - "scripts/grader.mjs"
+      - "pnpm-lock.yaml"
+      - ".dockerignore"
+      - ".github/workflows/grader.yml"
+  pull_request:
+    paths:
+      - "problems/**"
+      - "apps/worker/**"
+      - "packages/core/**"
+      - "scripts/grader.mjs"
+      - "pnpm-lock.yaml"
+      - ".dockerignore"
+      - ".github/workflows/grader.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: grader-${{ github.ref }}
+  # Never cancel a run on main halfway through publishing.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  references:
+    name: Grade reference solutions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write # publishing on main only; pull requests from forks get a read-only token
+    env:
+      GRADER_IMAGE: ee-grader:ci
+      GRADER_SKIP_BUILD: "1"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Build grader image
+        run: node scripts/grader.mjs build
+
+      # In CI the container itself is the sandbox (GRADER_SANDBOX=none):
+      # --network none, read-only root, no capabilities. selftest fails if the
+      # network is reachable from inside.
+      - name: Sandbox self-test
+        run: node scripts/grader.mjs selftest
+
+      - name: Every reference passes and matches expected.json
+        run: node scripts/grader.mjs references
+
+      # Only after the self-test and every reference pass, so a broken grader never reaches submissions.
+      - name: Publish the image
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}/grader"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag "$GRADER_IMAGE" "$image:main"
+          docker tag "$GRADER_IMAGE" "$image:${GITHUB_SHA::12}"
+          docker push "$image:main"
+          docker push "$image:${GITHUB_SHA::12}"
+          docker logout ghcr.io

@@ -1,0 +1,34 @@
+{
+  "name": "@repo/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./site": "./src/site.ts",
+    "./spec": "./src/spec/index.ts",
+    "./problems": "./src/problems/index.ts",
+    "./netlist": "./src/netlist/index.ts",
+    "./grading": "./src/grading/index.ts",
+    "./expr": "./src/expr.ts",
+    "./submissions": "./src/submissions/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "schema:gen": "tsx scripts/gen-schema.ts",
+    "schema:check": "tsx scripts/gen-schema.ts --check",
+    "validate:problems": "tsx scripts/validate-problems.ts"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "ajv": "^8.20.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "5.1.2"
+  }
+}

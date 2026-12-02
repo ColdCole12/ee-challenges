@@ -1,0 +1,79 @@
+name: Results
+
+# Keeps results/ in line with solutions/: grades new or changed netlists,
+# regrades a problem's solutions when its grading files change (a version
+# bump), drops results whose solution is gone, and commits the JSON the site
+# builds its leaderboards from. Credits (agent, model, pull request, date) are
+# read from git history by scripts/solution-meta.mjs.
+#
+# Started by the Submission workflow after each merge, by pushes that touch
+# solutions/ or problems/, or by hand (with "force" after a grader change).
+
+on:
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Regrade every solution, even unchanged ones
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - "solutions/**"
+      - "problems/**"
+
+permissions: {}
+
+concurrency:
+  group: results
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Sync results
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      packages: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      FORCE: ${{ inputs.force && '--force' || '' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0 # credits come from the commit history of each solution file
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Pull the grader image built from main
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker pull "ghcr.io/${GITHUB_REPOSITORY,,}/grader:main"
+          docker logout ghcr.io
+
+      - name: Grade new and changed solutions
+        run: |
+          node scripts/solution-meta.mjs > "$RUNNER_TEMP/meta.json"
+          GRADER_IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}/grader:main" GRADER_SKIP_BUILD=1 \
+            node scripts/grader.mjs results --meta "$RUNNER_TEMP/meta.json" $FORCE
+
+      - name: Commit results
+        run: |
+          git add -A results
+          if git diff --cached --quiet; then
+            echo "Results are up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update results"
+          for attempt in 1 2 3; do
+            git pull --rebase origin "${{ github.event.repository.default_branch }}" && git push origin "HEAD:${{ github.event.repository.default_branch }}" && exit 0
+            sleep $((attempt * 5))
+          done
+          echo "Couldn't push results after 3 attempts." >&2
+          exit 1

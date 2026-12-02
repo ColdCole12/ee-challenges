@@ -1,0 +1,7 @@
+* Baseline for opamp-26db-bandwidth: one non-inverting stage, gain 1 + 43k/2.2k = 20.5 (26.2 dB).
+* Bandwidth is roughly GBW / gain = 1 MHz / 20.5, about 50 kHz.
+.subckt DUT in out vcc vee gnd
+X1 in fb vcc vee out OPAMP_GENERIC
+R1 out fb 43k
+R2 fb gnd 2.2k
+.ends DUT

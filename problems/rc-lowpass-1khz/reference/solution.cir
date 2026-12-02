@@ -1,0 +1,6 @@
+* Baseline for rc-lowpass-1khz: one resistor, one capacitor.
+* With the 50 ohm source and 100k load the corner lands near 1008 Hz.
+.subckt DUT in out gnd
+R1 in out 1.5k
+C1 out gnd 100n
+.ends DUT

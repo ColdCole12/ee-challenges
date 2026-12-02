@@ -1,0 +1,41 @@
+{
+  "status": "passed",
+  "problem": {
+    "slug": "rc-lowpass-1khz",
+    "version": 1,
+    "hash": "3bb9f93de0c100cc5a83193a2299c94e50a1e9fba5d140f1cf182e2c95cb77d6"
+  },
+  "static": {
+    "part_count": 2,
+    "count_r": 1,
+    "count_c": 1,
+    "count_l": 0,
+    "count_d": 0,
+    "count_q": 0,
+    "count_j": 0,
+    "count_m": 0,
+    "count_s": 0,
+    "count_x": 0,
+    "count_v": 0,
+    "count_i": 0,
+    "count_e": 0,
+    "count_g": 0
+  },
+  "measurements": {
+    "gain_dc": -0.133998,
+    "f3db": 1008.06,
+    "atten_10k": -19.8181,
+    "f3db_err": 8.06
+  },
+  "tolerance": null,
+  "score": [
+    {
+      "metric": "part_count",
+      "value": 2
+    },
+    {
+      "metric": "f3db_err",
+      "value": 8.06
+    }
+  ]
+}

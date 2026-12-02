@@ -1,0 +1,955 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "slug": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "Must equal the folder name."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 100
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 200,
+      "description": "One line shown on cards."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991,
+      "description": "Bump when grading changes. Results store the version they were graded on."
+    },
+    "published": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "Date first published (UTC)."
+    },
+    "verifier": {
+      "type": "string",
+      "enum": [
+        "ngspice"
+      ],
+      "description": "Which verifier grades this problem."
+    },
+    "origin": {
+      "type": "string",
+      "enum": [
+        "starter",
+        "open"
+      ],
+      "description": "starter: practice problem with a known baseline; open: a real open problem."
+    },
+    "difficulty": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "tags": {
+      "minItems": 1,
+      "maxItems": 6,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "analog",
+          "passive",
+          "filters",
+          "amplifiers",
+          "op-amps",
+          "transistors",
+          "oscillators",
+          "power",
+          "regulators",
+          "tolerance",
+          "digital-logic",
+          "rf"
+        ]
+      }
+    },
+    "authors": {
+      "description": "GitHub handles of the problem authors.",
+      "maxItems": 10,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 39
+      }
+    },
+    "source": {
+      "description": "Attribution when the problem comes from somewhere else.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "prize": {
+      "description": "Display-only prize note. No payments are handled.",
+      "type": "string",
+      "maxLength": 280
+    },
+    "interface": {
+      "type": "object",
+      "properties": {
+        "subckt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+          "description": "Name of the subcircuit the submission must define."
+        },
+        "ports": {
+          "minItems": 1,
+          "maxItems": 16,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32,
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+          },
+          "description": "Port names, in order."
+        }
+      },
+      "required": [
+        "subckt",
+        "ports"
+      ],
+      "additionalProperties": false
+    },
+    "library": {
+      "description": "Shared model files from problems/_lib/<name>.lib, made available to the DUT and harness.",
+      "maxItems": 8,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 64,
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      }
+    },
+    "parts": {
+      "type": "object",
+      "properties": {
+        "allowed": {
+          "type": "object",
+          "properties": {
+            "R": {
+              "type": "object",
+              "properties": {
+                "max_count": {
+                  "description": "Most elements of this kind the DUT may contain.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 500
+                },
+                "series": {
+                  "description": "Every value must be a preferred number of this series (any decade).",
+                  "type": "string",
+                  "enum": [
+                    "E3",
+                    "E6",
+                    "E12",
+                    "E24",
+                    "E48",
+                    "E96",
+                    "E192"
+                  ]
+                },
+                "min": {
+                  "description": "Smallest allowed value, in base SI units (ohm, farad, henry).",
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "max": {
+                  "description": "Largest allowed value, in base SI units.",
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "additionalProperties": false
+            },
+            "C": {
+              "type": "object",
+              "properties": {
+                "max_count": {
+                  "description": "Most elements of this kind the DUT may contain.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 500
+                },
+                "series": {
+                  "description": "Every value must be a preferred number of this series (any decade).",
+                  "type": "string",
+                  "enum": [
+                    "E3",
+                    "E6",
+                    "E12",
+                    "E24",
+                    "E48",
+                    "E96",
+                    "E192"
+                  ]
+                },
+                "min": {
+                  "description": "Smallest allowed value, in base SI units (ohm, farad, henry).",
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "max": {
+                  "description": "Largest allowed value, in base SI units.",
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "additionalProperties": false
+            },
+            "L": {
+              "type": "object",
+              "properties": {
+                "max_count": {
+                  "description": "Most elements of this kind the DUT may contain.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 500
+                },
+                "series": {
+                  "description": "Every value must be a preferred number of this series (any decade).",
+                  "type": "string",
+                  "enum": [
+                    "E3",
+                    "E6",
+                    "E12",
+                    "E24",
+                    "E48",
+                    "E96",
+                    "E192"
+                  ]
+                },
+                "min": {
+                  "description": "Smallest allowed value, in base SI units (ohm, farad, henry).",
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "max": {
+                  "description": "Largest allowed value, in base SI units.",
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "additionalProperties": false
+            },
+            "D": {
+              "type": "object",
+              "properties": {
+                "max_count": {
+                  "description": "Most elements of this kind the DUT may contain.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 500
+                },
+                "models": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32,
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                  },
+                  "description": "Model names the DUT may reference. They must be defined in a library file listed under `library`."
+                }
+              },
+              "required": [
+                "models"
+              ],
+              "additionalProperties": false
+            },
+            "Q": {
+              "type": "object",
+              "properties": {
+                "max_count": {
+                  "description": "Most elements of this kind the DUT may contain.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 500
+                },
+                "models": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32,
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                  },
+                  "description": "Model names the DUT may reference. They must be defined in a library file listed under `library`."
+                }
+              },
+              "required": [
+                "models"
+              ],
+              "additionalProperties": false
+            },
+            "J": {
+              "type": "object",
+              "properties": {
+                "max_count": {
+                  "description": "Most elements of this kind the DUT may contain.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 500
+                },
+                "models": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32,
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                  },
+                  "description": "Model names the DUT may reference. They must be defined in a library file listed under `library`."
+                }
+              },
+              "required": [
+                "models"
+              ],
+              "additionalProperties": false
+            },
+            "M": {
+              "type": "object",
+              "properties": {
+                "max_count": {
+                  "description": "Most elements of this kind the DUT may contain.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 500
+                },
+                "models": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32,
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                  },
+                  "description": "Model names the DUT may reference. They must be defined in a library file listed under `library`."
+                }
+              },
+              "required": [
+                "models"
+              ],
+              "additionalProperties": false
+            },
+            "S": {
+              "type": "object",
+              "properties": {
+                "max_count": {
+                  "description": "Most elements of this kind the DUT may contain.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 500
+                },
+                "models": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32,
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                  },
+                  "description": "Model names the DUT may reference. They must be defined in a library file listed under `library`."
+                }
+              },
+              "required": [
+                "models"
+              ],
+              "additionalProperties": false
+            },
+            "X": {
+              "type": "object",
+              "properties": {
+                "max_count": {
+                  "description": "Most elements of this kind the DUT may contain.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 500
+                },
+                "subckts": {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32,
+                    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+                  },
+                  "description": "Subcircuit names the DUT may instantiate. They must be defined in a library file listed under `library`."
+                }
+              },
+              "required": [
+                "subckts"
+              ],
+              "additionalProperties": false
+            },
+            "V": {
+              "type": "object",
+              "properties": {
+                "max_count": {
+                  "description": "Most elements of this kind the DUT may contain.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 500
+                },
+                "min": {
+                  "description": "Lowest allowed DC value.",
+                  "type": "number"
+                },
+                "max": {
+                  "description": "Highest allowed DC value.",
+                  "type": "number"
+                }
+              },
+              "additionalProperties": false
+            },
+            "I": {
+              "type": "object",
+              "properties": {
+                "max_count": {
+                  "description": "Most elements of this kind the DUT may contain.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 500
+                },
+                "min": {
+                  "description": "Lowest allowed DC value.",
+                  "type": "number"
+                },
+                "max": {
+                  "description": "Highest allowed DC value.",
+                  "type": "number"
+                }
+              },
+              "additionalProperties": false
+            },
+            "E": {
+              "description": "Voltage-controlled voltage source. Usually left out: it makes an ideal amplifier.",
+              "type": "object",
+              "properties": {
+                "max_count": {
+                  "description": "Most elements of this kind the DUT may contain.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 500
+                }
+              },
+              "additionalProperties": false
+            },
+            "G": {
+              "description": "Voltage-controlled current source.",
+              "type": "object",
+              "properties": {
+                "max_count": {
+                  "description": "Most elements of this kind the DUT may contain.",
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 500
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false,
+          "description": "Element kinds the DUT may use, keyed by SPICE element letter. Anything not listed is rejected."
+        },
+        "max_total": {
+          "description": "Most elements in the DUT overall.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        }
+      },
+      "required": [
+        "allowed"
+      ],
+      "additionalProperties": false
+    },
+    "analyses": {
+      "minItems": 1,
+      "maxItems": 4,
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "op"
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "dc"
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32,
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                "description": "Harness source to sweep, e.g. VIN."
+              },
+              "start": {
+                "type": "number"
+              },
+              "stop": {
+                "type": "number"
+              },
+              "step": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "type",
+              "source",
+              "start",
+              "stop",
+              "step"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "ac"
+              },
+              "sweep": {
+                "type": "string",
+                "enum": [
+                  "dec",
+                  "oct",
+                  "lin"
+                ]
+              },
+              "points": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000,
+                "description": "Points per decade/octave, or total points for lin."
+              },
+              "fstart": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Start frequency in Hz."
+              },
+              "fstop": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Stop frequency in Hz."
+              }
+            },
+            "required": [
+              "type",
+              "sweep",
+              "points",
+              "fstart",
+              "fstop"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "tran"
+              },
+              "step": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Print step in seconds."
+              },
+              "stop": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Stop time in seconds."
+              },
+              "start": {
+                "description": "Time before which no data is saved.",
+                "type": "number",
+                "minimum": 0
+              },
+              "max_step": {
+                "description": "Largest internal timestep.",
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "uic": {
+                "description": "Use initial conditions instead of an operating point.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "type",
+              "step",
+              "stop"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "measurements": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "pattern": "^[a-z][a-z0-9_]*$"
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "analysis": {
+                "type": "string",
+                "enum": [
+                  "dc",
+                  "ac",
+                  "tran"
+                ],
+                "description": "Analysis whose results the harness .meas line reads."
+              },
+              "unit": {
+                "type": "string",
+                "maxLength": 16,
+                "description": "Display unit, e.g. Hz, dB, V, %, or empty for unitless."
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              }
+            },
+            "required": [
+              "analysis",
+              "unit"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "expr": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "Arithmetic on .meas results and static metrics: + - * / ^, abs, min, max, sqrt, log10, ln, exp."
+              },
+              "unit": {
+                "type": "string",
+                "maxLength": 16,
+                "description": "Display unit, e.g. Hz, dB, V, %, or empty for unitless."
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              }
+            },
+            "required": [
+              "expr",
+              "unit"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "description": "Named values: measured by a harness .meas line (`analysis`) or derived from other values (`expr`)."
+    },
+    "constraints": {
+      "minItems": 1,
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "description": "Stable id for this check."
+          },
+          "metric": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "description": "A measurement name, a static metric (part_count, count_r, ...) or `yield`."
+          },
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "id",
+          "metric"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Hard pass/fail checks. Every one must pass for a submission to be accepted."
+    },
+    "score": {
+      "default": [],
+      "description": "Ranking among passing submissions, compared in order; the earliest submission wins a full tie.",
+      "maxItems": 4,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "metric": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "min",
+              "max"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "metric",
+          "direction"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "tolerance": {
+      "type": "object",
+      "properties": {
+        "runs": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 1000,
+          "description": "Number of perturbed simulations."
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647,
+          "description": "Fixed seed so grading is deterministic."
+        },
+        "distribution": {
+          "type": "string",
+          "enum": [
+            "uniform",
+            "gaussian"
+          ],
+          "description": "uniform: ±spread; gaussian: spread is 3 sigma."
+        },
+        "spread": {
+          "type": "object",
+          "properties": {
+            "R": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 0.5
+            },
+            "C": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 0.5
+            },
+            "L": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 0.5
+            }
+          },
+          "additionalProperties": false,
+          "description": "Relative tolerance per part kind, e.g. R: 0.05 for ±5%."
+        },
+        "yield_min": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "description": "Fraction of runs that must pass every constraint."
+        }
+      },
+      "required": [
+        "runs",
+        "seed",
+        "distribution",
+        "spread",
+        "yield_min"
+      ],
+      "additionalProperties": false
+    },
+    "plots": {
+      "default": [],
+      "maxItems": 6,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "analysis": {
+            "type": "string",
+            "enum": [
+              "dc",
+              "ac",
+              "tran"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "x_scale": {
+            "description": "Defaults to log for ac, lin otherwise.",
+            "type": "string",
+            "enum": [
+              "lin",
+              "log"
+            ]
+          },
+          "traces": {
+            "minItems": 1,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "expr": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_().,#:+\\-*/ ]{1,64}$"
+                },
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "unit": {
+                  "type": "string",
+                  "maxLength": 16
+                },
+                "axis": {
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "right"
+                  ]
+                }
+              },
+              "required": [
+                "expr",
+                "label",
+                "unit"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "analysis",
+          "title",
+          "traces"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "limits": {
+      "default": {
+        "wall_seconds": 30
+      },
+      "type": "object",
+      "properties": {
+        "wall_seconds": {
+          "default": 30,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "slug",
+    "title",
+    "summary",
+    "version",
+    "published",
+    "verifier",
+    "origin",
+    "difficulty",
+    "tags",
+    "interface",
+    "parts",
+    "analyses",
+    "measurements",
+    "constraints"
+  ],
+  "additionalProperties": false,
+  "description": "A challenge spec (problems/<slug>/spec.yaml).",
+  "title": "Challenge spec (spec.yaml)"
+}

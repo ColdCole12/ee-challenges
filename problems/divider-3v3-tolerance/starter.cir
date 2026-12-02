@@ -1,0 +1,8 @@
+* Starter netlist for divider-3v3-tolerance.
+* Define subcircuit DUT with ports in, out, gnd (in that order).
+* Allowed: E24 resistors from 100 ohm to 100 kohm, 10 at most.
+
+.subckt DUT in out gnd
+* R1 in out <value>
+* R2 out gnd <value>
+.ends DUT

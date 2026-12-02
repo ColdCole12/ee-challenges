@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=../../schema/spec.schema.json
+slug: rc-lowpass-1khz
+title: 1 kHz RC low-pass from standard values
+summary: Put the −3 dB point of a first-order low-pass within 1 kHz ±5% using only E24 resistors and E12 capacitors.
+version: 1
+published: 2026-12-02
+verifier: ngspice
+origin: starter
+difficulty: 1
+tags: [filters, passive, analog]
+
+interface:
+  subckt: DUT
+  ports: [in, out, gnd]
+
+parts:
+  allowed:
+    R: { series: E24, min: 10, max: 1.0e6 }
+    C: { series: E12, min: 1.0e-12, max: 1.0e-4 }
+  max_total: 8
+
+analyses:
+  - { type: ac, sweep: dec, points: 100, fstart: 1, fstop: 1.0e6 }
+
+measurements:
+  gain_dc:   { analysis: ac, unit: dB, label: Gain at 10 Hz }
+  f3db:      { analysis: ac, unit: Hz, label: −3 dB frequency }
+  f3db_err:  { expr: "abs(f3db - 1000)", unit: Hz, label: Distance from 1 kHz }
+  atten_10k: { analysis: ac, unit: dB, label: Gain at 10 kHz }
+
+constraints:
+  - { id: cutoff, metric: f3db, min: 950, max: 1050, label: −3 dB point within 1 kHz ±5% }
+  - { id: passband, metric: gain_dc, min: -0.5, label: At most 0.5 dB lost at 10 Hz }
+  - { id: rolloff, metric: atten_10k, max: -19, label: At least 19 dB down at 10 kHz }
+
+score:
+  - { metric: part_count, direction: min, label: Fewest parts }
+  - { metric: f3db_err, direction: min, label: Closest to 1 kHz }
+
+plots:
+  - id: bode
+    analysis: ac
+    title: Frequency response
+    traces:
+      - { expr: vdb(out), label: Gain, unit: dB }
+      - { expr: vp(out), label: Phase, unit: deg, axis: right }

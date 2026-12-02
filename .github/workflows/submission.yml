@@ -1,0 +1,130 @@
+name: Submission
+
+# Grades a submission pull request (one file: solutions/<slug>/<login>.cir),
+# posts the verdict as a comment and squash-merges a passing improvement.
+#
+# Security model. pull_request_target runs this file as it is on main, with a
+# token that can write, so nothing from the pull request is ever checked out
+# or executed:
+#   - the netlist is read as one git blob, after its path and the head commit
+#     are checked against strict patterns, and handed to the grader as data;
+#   - the grader image comes from main (published by the Grader workflow) and
+#     runs with no network, no token, a read-only root and no capabilities;
+#   - the "grade" job can only read; the "decide" job can write but runs no
+#     grader and no repository code, and merges only the exact commit that
+#     was graded.
+# JSON handling lives in scripts/workflow.mjs (from main), so no step needs jq.
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+    paths:
+      - "solutions/**"
+
+permissions: {}
+
+concurrency:
+  group: submission-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  grade:
+    name: Grade
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+      packages: read
+    outputs:
+      action: ${{ steps.judge.outputs.action }}
+      head_sha: ${{ steps.judge.outputs.head_sha }}
+      subject: ${{ steps.judge.outputs.subject }}
+      body: ${{ steps.judge.outputs.body }}
+      comment: ${{ steps.judge.outputs.comment }}
+    env:
+      PR: ${{ github.event.pull_request.number }}
+      GH_TOKEN: ${{ github.token }}
+      SITE_URL: ${{ vars.SITE_URL || 'https://example.invalid' }}
+    steps:
+      - name: Check out main (never the pull request)
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Collect pull request data
+        run: |
+          mkdir -p "$RUNNER_TEMP/sub"
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" > "$RUNNER_TEMP/pull.json"
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=10" > "$RUNNER_TEMP/files.json"
+          node scripts/workflow.mjs pr-info "$RUNNER_TEMP/pull.json" "$RUNNER_TEMP/files.json" > "$RUNNER_TEMP/sub/pr.json"
+
+      - name: Fetch the netlist as data
+        run: |
+          : > "$RUNNER_TEMP/sub/submission.cir"
+          # Prints "<sha> <path>" only for one file matching solutions/<slug>/<login>.cir;
+          # anything else is left for the judge to explain.
+          target=$(node scripts/workflow.mjs submission-file "$RUNNER_TEMP/sub/pr.json")
+          if [ -n "$target" ]; then
+            read -r head_sha path <<< "$target"
+            git fetch --no-tags --depth=1 origin "+refs/pull/$PR/head:refs/remotes/pr/head"
+            if git cat-file -e "$head_sha:$path" 2>/dev/null; then
+              # One byte over the limit is enough for the judge to reject an oversized file.
+              git cat-file blob "$head_sha:$path" | head -c 65537 > "$RUNNER_TEMP/sub/submission.cir" || true
+            fi
+          fi
+
+      - name: Pull the grader image built from main
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker pull "ghcr.io/${GITHUB_REPOSITORY,,}/grader:main"
+          docker logout ghcr.io
+
+      - name: Judge
+        id: judge
+        run: |
+          GRADER_IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}/grader:main" GRADER_SKIP_BUILD=1 \
+            node scripts/grader.mjs judge "$RUNNER_TEMP/sub/pr.json" "$RUNNER_TEMP/sub/submission.cir" --site-url "$SITE_URL" \
+            > "$RUNNER_TEMP/verdict.json"
+          node scripts/workflow.mjs outputs "$RUNNER_TEMP/verdict.json"
+
+  decide:
+    name: Comment and merge
+    needs: grade
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      PR: ${{ github.event.pull_request.number }}
+      GH_TOKEN: ${{ github.token }}
+      # Values arrive through the environment, never pasted into a script.
+      COMMENT: ${{ needs.grade.outputs.comment }}
+      HEAD_SHA: ${{ needs.grade.outputs.head_sha }}
+      SUBJECT: ${{ needs.grade.outputs.subject }}
+      BODY: ${{ needs.grade.outputs.body }}
+    steps:
+      - name: Post or update the verdict comment
+        run: |
+          printf '%s\n' "$COMMENT" > "$RUNNER_TEMP/comment.md"
+          existing=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- grader-verdict -->"))) | .id' | tail -n 1)
+          if [ -n "$existing" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$existing" -F "body=@$RUNNER_TEMP/comment.md" > /dev/null
+          else
+            gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/comment.md"
+          fi
+
+      - name: Merge a passing improvement
+        if: needs.grade.outputs.action == 'merge'
+        run: |
+          gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --squash --match-head-commit "$HEAD_SHA" --subject "$SUBJECT" --body "$BODY"
+          # Pushes made with this token don't start workflows, so start Results directly.
+          gh workflow run results.yml --repo "$GITHUB_REPOSITORY" --ref "${{ github.event.repository.default_branch }}"

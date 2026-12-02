@@ -1,0 +1,12 @@
+* Starter netlist for opamp-26db-bandwidth.
+* Define subcircuit DUT with ports in, out, vcc, vee, gnd (in that order).
+* Allowed: R (E24, 100 ohm to 1 Mohm), C (E12, 1 pF to 1 uF), and up to two
+* OPAMP_GENERIC op-amps, 12 parts at most.
+*
+* OPAMP_GENERIC pins: non-inverting input, inverting input, vcc, vee, output.
+
+.subckt DUT in out vcc vee gnd
+* X1 in fb vcc vee out OPAMP_GENERIC
+* R1 out fb <value>
+* R2 fb gnd <value>
+.ends DUT

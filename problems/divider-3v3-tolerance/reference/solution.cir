@@ -1,0 +1,9 @@
+* Baseline for divider-3v3-tolerance: each arm is two resistors in series,
+* which averages their independent errors. Top 4.7k + 5.1k, bottom 9.1k + 10k:
+* 3.302 V nominal, about 173 uA from the supply.
+.subckt DUT in out gnd
+R1 in a 4.7k
+R2 a out 5.1k
+R3 out b 9.1k
+R4 b gnd 10k
+.ends DUT

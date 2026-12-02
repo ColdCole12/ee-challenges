@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=../../schema/spec.schema.json
+slug: divider-3v3-tolerance
+title: 3.3 V divider that survives 5% resistors
+summary: Divide 5 V to 3.3 V ±1.5% for an ADC input, and stay in spec in 99% of 1000 builds made with ±5% resistors.
+version: 1
+published: 2026-12-02
+verifier: ngspice
+origin: starter
+difficulty: 2
+tags: [passive, tolerance, analog]
+
+interface:
+  subckt: DUT
+  ports: [in, out, gnd]
+
+parts:
+  allowed:
+    R: { series: E24, min: 100, max: 1.0e5 }
+  max_total: 10
+
+analyses:
+  - { type: dc, source: VIN, start: 4.5, stop: 5.5, step: 0.5 }
+
+measurements:
+  vout:    { analysis: dc, unit: V, label: Output with 5 V in }
+  isupply: { analysis: dc, unit: A, label: Source current as ngspice reports it }
+  iq_ua:   { expr: "-isupply * 1e6", unit: µA, label: Current drawn from the 5 V supply }
+
+constraints:
+  - { id: vout, metric: vout, min: 3.2505, max: 3.3495, label: Output within 3.3 V ±1.5% }
+
+tolerance:
+  runs: 1000
+  seed: 20261202
+  distribution: gaussian
+  spread: { R: 0.05 }
+  yield_min: 0.99
+
+score:
+  - { metric: part_count, direction: min, label: Fewest resistors }
+  - { metric: iq_ua, direction: min, label: Lowest supply current }

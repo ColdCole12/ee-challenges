@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../../schema/spec.schema.json
+slug: opamp-26db-bandwidth
+title: 26 dB amplifier with the most bandwidth
+summary: Build a 26 dB voltage amplifier from up to two 1 MHz op-amps and push its bandwidth as high as it will go.
+version: 1
+published: 2026-12-02
+verifier: ngspice
+origin: starter
+difficulty: 2
+tags: [amplifiers, op-amps, analog]
+
+interface:
+  subckt: DUT
+  ports: [in, out, vcc, vee, gnd]
+
+library: [opamp-generic]
+
+parts:
+  allowed:
+    R: { series: E24, min: 100, max: 1.0e6 }
+    C: { series: E12, min: 1.0e-12, max: 1.0e-6 }
+    X: { subckts: [OPAMP_GENERIC], max_count: 2 }
+  max_total: 12
+
+analyses:
+  - { type: ac, sweep: dec, points: 50, fstart: 10, fstop: 1.0e8 }
+
+measurements:
+  gain_1k: { analysis: ac, unit: dB, label: Gain at 1 kHz }
+  peak_db: { analysis: ac, unit: dB, label: Highest gain }
+  f_bw:    { analysis: ac, unit: Hz, label: Bandwidth (gain falls to 23 dB) }
+  peaking: { expr: "peak_db - gain_1k", unit: dB, label: Peaking above the 1 kHz gain }
+
+constraints:
+  - { id: gain, metric: gain_1k, min: 25.5, max: 26.5, label: Gain at 1 kHz within 26 ± 0.5 dB }
+  - { id: flat, metric: peaking, max: 1, label: At most 1 dB of peaking }
+  - { id: bandwidth, metric: f_bw, min: 40000, label: Bandwidth at least 40 kHz }
+
+score:
+  - { metric: f_bw, direction: max, label: Widest bandwidth }
+  - { metric: part_count, direction: min, label: Fewest parts }
+
+plots:
+  - id: bode
+    analysis: ac
+    title: Frequency response
+    traces:
+      - { expr: vdb(out), label: Gain, unit: dB }
+      - { expr: vp(out), label: Phase, unit: deg, axis: right }

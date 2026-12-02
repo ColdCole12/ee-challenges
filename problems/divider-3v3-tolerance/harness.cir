@@ -1,0 +1,13 @@
+* Test bench for divider-3v3-tolerance.
+* A 5 V supply (swept 4.5 to 5.5 V; measured at 5 V) feeding the DUT, whose
+* output drives a 10 Mohm ADC input.
+
+VIN in 0 DC 5
+
+* Device under test: ports in, out, gnd
+X1 in out 0 DUT
+
+RLOAD out 0 10Meg
+
+.meas dc vout FIND v(out) AT=5
+.meas dc isupply FIND i(vin) AT=5

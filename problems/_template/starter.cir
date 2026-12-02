@@ -1,0 +1,5 @@
+* Starter netlist. Define subcircuit DUT with ports in, out, gnd (in that order).
+.subckt DUT in out gnd
+* R1 in out <value>
+* C1 out gnd <value>
+.ends DUT

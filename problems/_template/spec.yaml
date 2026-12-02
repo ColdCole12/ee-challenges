@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../schema/spec.schema.json
+#
+# Copy this folder to problems/<your-slug>/ and edit. Every field is checked
+# by `pnpm validate:problems`; the JSON Schema gives editor autocompletion.
+# Units are base SI (ohm, farad, henry, volt, second, hertz).
+
+slug: my-problem                # must equal the folder name
+title: Short, specific title
+summary: One sentence for the problem card, saying what to build and the key target.
+version: 1                      # bump whenever grading changes
+published: 2026-12-02           # YYYY-MM-DD, UTC
+verifier: ngspice
+origin: starter                 # starter (practice, has a reference) or open (a real open problem)
+difficulty: 1                   # 1 (warm-up) to 5 (hard)
+tags: [analog]                  # from the list in packages/core/src/spec/schema.ts
+
+interface:
+  subckt: DUT                   # the subcircuit submissions must define
+  ports: [in, out, gnd]         # port order the harness uses
+
+# library: [opamp-generic]      # shared models from problems/_lib/<name>.lib
+
+parts:
+  allowed:                      # anything not listed is rejected
+    R: { series: E24, min: 10, max: 1.0e6 }
+    C: { series: E12, min: 1.0e-12, max: 1.0e-4 }
+    # X: { subckts: [OPAMP_GENERIC], max_count: 2 }
+    # Q: { models: [NPN_GENERIC] }
+  max_total: 10
+
+analyses:                       # the grader runs these; the harness must not
+  - { type: ac, sweep: dec, points: 50, fstart: 1, fstop: 1.0e6 }
+  # - { type: tran, step: 1.0e-6, stop: 5.0e-3 }
+  # - { type: dc, source: VIN, start: 0, stop: 5, step: 0.1 }
+
+measurements:                   # `analysis:` needs a matching `.meas <analysis> <name>` in harness.cir
+  f3db: { analysis: ac, unit: Hz, label: −3 dB frequency }
+  # derived values are computed by the grader (don't use .meas PARAM=):
+  # f3db_err: { expr: "abs(f3db - 1000)", unit: Hz, label: Distance from 1 kHz }
+
+constraints:                    # all must pass
+  - { id: cutoff, metric: f3db, min: 950, max: 1050, label: −3 dB point within 1 kHz ±5% }
+
+score:                          # ranks passing designs, compared in order
+  - { metric: part_count, direction: min, label: Fewest parts }
+
+# tolerance:                    # Monte Carlo: perturb parts, require a yield
+#   runs: 200
+#   seed: 1
+#   distribution: uniform
+#   spread: { R: 0.05 }
+#   yield_min: 0.99
+
+plots:
+  - id: bode
+    analysis: ac
+    title: Frequency response
+    traces:
+      - { expr: vdb(out), label: Gain, unit: dB }

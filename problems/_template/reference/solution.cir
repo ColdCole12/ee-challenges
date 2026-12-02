@@ -1,0 +1,5 @@
+* Reference solution: a baseline that passes every constraint.
+.subckt DUT in out gnd
+R1 in out 1.5k
+C1 out gnd 100n
+.ends DUT

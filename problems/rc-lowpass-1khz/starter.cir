@@ -1,0 +1,9 @@
+* Starter netlist for rc-lowpass-1khz.
+* Define subcircuit DUT with ports in, out, gnd (in that order).
+* Allowed: R (E24, 10 ohm to 1 Mohm) and C (E12, 1 pF to 100 uF), 8 parts at most.
+* Values use SPICE suffixes: 1.5k, 100n, 4.7u, 22p.
+
+.subckt DUT in out gnd
+* R1 in out <value>
+* C1 out gnd <value>
+.ends DUT

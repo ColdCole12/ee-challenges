@@ -1,0 +1,18 @@
+* Test bench for rc-lowpass-1khz.
+* The grader adds the submitted DUT, the analyses from spec.yaml, its own
+* control block and .end. This file holds only the circuit and .meas lines.
+
+* 1 V AC source with 50 ohm output resistance
+VIN src 0 DC 0 AC 1
+RS src in 50
+
+* Device under test: ports in, out, gnd
+X1 in out 0 DUT
+
+* Scope-probe load
+RLOAD out 0 100k
+CLOAD out 0 10p
+
+.meas ac gain_dc FIND vdb(out) AT=10
+.meas ac f3db WHEN vdb(out)=-3 FALL=1
+.meas ac atten_10k FIND vdb(out) AT=10e3

@@ -1,0 +1,17 @@
+* Test bench for opamp-26db-bandwidth.
+* ±15 V supplies, a 1 V AC source with 1 kohm output resistance, a 2 kohm load.
+
+VCC vcc 0 DC 15
+VEE vee 0 DC -15
+
+VIN src 0 DC 0 AC 1
+RS src in 1k
+
+* Device under test: ports in, out, vcc, vee, gnd
+X1 in out vcc vee 0 DUT
+
+RLOAD out 0 2k
+
+.meas ac gain_1k FIND vdb(out) AT=1e3
+.meas ac peak_db MAX vdb(out) FROM=10 TO=1e8
+.meas ac f_bw WHEN vdb(out)=23 FALL=LAST

@@ -1,0 +1,44 @@
+{
+  "status": "passed",
+  "problem": {
+    "slug": "divider-3v3-tolerance",
+    "version": 1,
+    "hash": "c5e4eee147ce54e034daeccd244d3f9aaf2e8181d11591c36c70e639b8e37a23"
+  },
+  "static": {
+    "part_count": 4,
+    "count_r": 4,
+    "count_c": 0,
+    "count_l": 0,
+    "count_d": 0,
+    "count_q": 0,
+    "count_j": 0,
+    "count_m": 0,
+    "count_s": 0,
+    "count_x": 0,
+    "count_v": 0,
+    "count_i": 0,
+    "count_e": 0,
+    "count_g": 0
+  },
+  "measurements": {
+    "vout": 3.30236,
+    "isupply": -0.000173229,
+    "iq_ua": 173.229
+  },
+  "tolerance": {
+    "runs": 1000,
+    "passing": 995,
+    "yield": 0.995
+  },
+  "score": [
+    {
+      "metric": "part_count",
+      "value": 4
+    },
+    {
+      "metric": "iq_ua",
+      "value": 173.229
+    }
+  ]
+}

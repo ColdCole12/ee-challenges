@@ -1,0 +1,22 @@
+{
+  "name": "ee-challenges",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.5.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @repo/web dev",
+    "build": "pnpm --filter @repo/web build",
+    "lint": "pnpm -r --if-present lint",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "schema:gen": "pnpm --filter @repo/core schema:gen",
+    "validate:problems": "pnpm --filter @repo/core validate:problems",
+    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm validate:problems && pnpm --filter @repo/core schema:check",
+    "grader": "node scripts/grader.mjs",
+    "grade": "node scripts/grader.mjs grade",
+    "grade:references": "node scripts/grader.mjs references"
+  }
+}
